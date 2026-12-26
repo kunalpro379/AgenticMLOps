@@ -1,0 +1,16 @@
+.venv/
+__pycache__/
+*.pyc
+.pytest_cache/
+apps/dashboard/node_modules/
+apps/dashboard/dist/
+data/capability_os.db*
+data/mlflow.db*
+data/mlruns/
+data/artifacts/
+data/dvc_snapshots/
+data/models/
+data/notebooks/
+data/uploads/
+*.zip
+.env

@@ -1,0 +1,76 @@
+services:
+  postgres:
+    image: pgvector/pgvector:pg16
+    environment:
+      POSTGRES_USER: capability_os
+      POSTGRES_PASSWORD: capability_os_dev_password
+      POSTGRES_DB: capability_os
+    ports:
+      - "5432:5432"
+    volumes:
+      - pgdata:/var/lib/postgresql/data
+      - ../migrations/versions/002_enable_postgres_rls.sql:/docker-entrypoint-initdb.d/02_rls.sql:ro
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U capability_os"]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+
+  redis:
+    image: redis:7-alpine
+    ports:
+      - "6379:6379"
+
+  minio:
+    image: minio/minio:latest
+    command: server /data --console-address ":9001"
+    environment:
+      MINIO_ROOT_USER: caposadmin
+      MINIO_ROOT_PASSWORD: caposadmin_dev_password
+    ports:
+      - "9000:9000"
+      - "9001:9001"
+    volumes:
+      - miniodata:/data
+
+  control-plane-api:
+    build:
+      context: ..
+      dockerfile: deployment/docker/Dockerfile.api
+    environment:
+      CAPABILITY_OS_DATABASE_URL: postgresql+psycopg://capability_os:capability_os_dev_password@postgres:5432/capability_os
+      CAPABILITY_OS_ENVIRONMENT: development
+    ports:
+      - "8000:8000"
+    depends_on:
+      postgres:
+        condition: service_healthy
+      redis:
+        condition: service_started
+    volumes:
+      - ../data:/app/data
+
+  ml-worker:
+    build:
+      context: ..
+      dockerfile: deployment/docker/Dockerfile.worker
+    environment:
+      CAPABILITY_OS_DATABASE_URL: postgresql+psycopg://capability_os:capability_os_dev_password@postgres:5432/capability_os
+    depends_on:
+      postgres:
+        condition: service_healthy
+    volumes:
+      - ../data:/app/data
+
+  dashboard:
+    build:
+      context: ..
+      dockerfile: deployment/docker/Dockerfile.dashboard
+    ports:
+      - "5173:80"
+    depends_on:
+      - control-plane-api
+
+volumes:
+  pgdata:
+  miniodata:

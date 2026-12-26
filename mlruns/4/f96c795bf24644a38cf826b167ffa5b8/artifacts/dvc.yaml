@@ -1,0 +1,20 @@
+stages:
+  profile_and_validate:
+    cmd: python -m automl.agent.cli --dataset /home/antigravity/capability_os/data/artifacts/0b99f911-53c4-4350-ac19-bc832c937fc4/drift_7342cd28-ddeb-4c8d-95ee-000022ad3a09/retrain_batch.csv
+      --stage validate
+    deps:
+    - /home/antigravity/capability_os/data/artifacts/0b99f911-53c4-4350-ac19-bc832c937fc4/drift_7342cd28-ddeb-4c8d-95ee-000022ad3a09/retrain_batch.csv
+    params:
+    - params.yaml
+  train_and_evaluate:
+    cmd: python -m automl.agent.cli --dataset /home/antigravity/capability_os/data/artifacts/0b99f911-53c4-4350-ac19-bc832c937fc4/drift_7342cd28-ddeb-4c8d-95ee-000022ad3a09/retrain_batch.csv
+      --run-id 5e3091d4-af7a-4399-9098-0e6e01eb0b44
+    deps:
+    - /home/antigravity/capability_os/data/artifacts/0b99f911-53c4-4350-ac19-bc832c937fc4/drift_7342cd28-ddeb-4c8d-95ee-000022ad3a09/retrain_batch.csv
+    params:
+    - params.yaml
+    outs:
+    - /home/antigravity/capability_os/data/artifacts/0b99f911-53c4-4350-ac19-bc832c937fc4/e8d9bf66-cc48-48e2-80b3-3ff281cec2d1/logistic_regression_optuna.joblib
+    metrics:
+    - metrics.json:
+        cache: false

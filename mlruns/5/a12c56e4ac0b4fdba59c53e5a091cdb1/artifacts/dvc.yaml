@@ -1,0 +1,20 @@
+stages:
+  profile_and_validate:
+    cmd: python -m automl.agent.cli --dataset /home/antigravity/capability_os/data/samples/house_prices.csv
+      --stage validate
+    deps:
+    - /home/antigravity/capability_os/data/samples/house_prices.csv
+    params:
+    - params.yaml
+  train_and_evaluate:
+    cmd: python -m automl.agent.cli --dataset /home/antigravity/capability_os/data/samples/house_prices.csv
+      --run-id c116f823-31f4-4d21-a8fc-6cc0735af2f6
+    deps:
+    - /home/antigravity/capability_os/data/samples/house_prices.csv
+    params:
+    - params.yaml
+    outs:
+    - /home/antigravity/capability_os/data/artifacts/cfd0b3d0-d932-44a6-9460-32ad04e17530/6f01266e-5522-4a23-9b81-ff847a88e916/catboost_fe.joblib
+    metrics:
+    - metrics.json:
+        cache: false

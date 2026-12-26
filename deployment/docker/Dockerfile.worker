@@ -1,0 +1,23 @@
+FROM python:3.12-slim
+
+WORKDIR /app
+
+ENV PYTHONDONTWRITEBYTECODE=1 \
+    PYTHONUNBUFFERED=1 \
+    PYTHONPATH=/app
+
+RUN apt-get update && apt-get install -y --no-install-recommends \
+    build-essential \
+    libgomp1 \
+    git \
+    && rm -rf /var/lib/apt/lists/*
+
+COPY pyproject.toml /app/
+RUN pip install --no-cache-dir uv && uv pip install --system .
+
+COPY . /app/
+
+RUN useradd -m -u 10002 mlworker && chown -R mlworker:mlworker /app
+USER mlworker
+
+CMD ["python", "-m", "apps.worker.runner"]
